@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN" 
+      data-composition-variables='[{"id":"title","type":"string","label":"Title","default":"供应链金融入门"}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>供应链金融入门</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background: #0D1B2A;
+      font-family: "Montserrat", "Noto Sans SC", sans-serif;
+      overflow: hidden;
+    }
+    
+    :root {
+      --bg-dark: #0D1B2A;
+      --bg-card: #1B263B;
+      --accent-gold: #FCA311;
+      --accent-light: #FFD60A;
+      --text-primary: #FFFFFF;
+      --text-secondary: #778DA9;
+    }
+    
+    /* 背景装饰 */
+    .bg-glow {
+      position: absolute;
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      filter: blur(150px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    
+    .bg-glow-1 { top: -200px; right: -200px; background: var(--accent-gold); }
+    .bg-glow-2 { bottom: -300px; left: -200px; background: #415A77; }
+    
+    .grid-pattern {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(rgba(122, 141, 169, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122, 141, 169, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+    
+    /* 场景通用样式 */
+    .scene-content {
+      width: 100%;
+      height: 100%;
+      padding: 100px 160px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    
+    .scene-content.center {
+      justify-content: center;
+      align-items: flex-start;
+    }
+    
+    .scene-content.center-text {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    
+    .scene-content.grid-layout {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 32px;
+    }
+    
+    /* 标题样式 */
+    .tag {
+      display: inline-block;
+      padding: 8px 20px;
+      background: rgba(252, 163, 17, 0.15);
+      border: 1px solid var(--accent-gold);
+      border-radius: 20px;
+      color: var(--accent-gold);
+      font-size: 18px;
+      font-weight: 500;
+      width: fit-content;
+    }
+    
+    .title-main {
+      font-size: 96px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    
+    .title-accent { color: var(--accent-gold); }
+    
+    .subtitle {
+      font-size: 32px;
+      color: var(--text-secondary);
+      margin-top: 24px;
+      max-width: 1000px;
+    }
+    
+    .divider {
+      width: 80px;
+      height: 4px;
+      background: var(--accent-gold);
+      margin: 32px 0;
+    }
+    
+    /* 卡片 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(122, 141, 169, 0.2);
+      border-radius: 16px;
+      padding: 40px;
+    }
+    
+    .card-title {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 16px;
+    }
+    
+    .card-text {
+      font-size: 24px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    
+    .highlight { color: var(--accent-gold); font-weight: 600; }
+    
+    .icon-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(252, 163, 17, 0.15);
+      border: 2px solid var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 24px;
+    }
+    
+    /* 布局 */
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-top: 60px;
+    }
+    
+    .four-col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      margin-top: 60px;
+    }
+    
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      margin-top: 80px;
+    }
+    
+    /* 底部栏 */
+    .bottom-bar {
+      position: absolute;
+      bottom: 60px;
+      left: 160px;
+      right: 160px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 2px;
+    }
+    
+    .page-indicator {
+      font-size: 20px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    
+    /* 进度条 */
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      background: var(--accent-gold);
+      width: 0%;
+    }
+    
+    /* 科技卡片 */
+    .tech-item {
+      text-align: center;
+      padding: 48px 32px;
+      background: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid rgba(122, 141, 169, 0.2);
+    }
+    
+    .tech-icon { font-size: 64px; margin-bottom: 24px; }
+    
+    .tech-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+    
+    .tech-desc { font-size: 18px; color: var(--text-secondary); }
+    
+    /* 动画 */
+    @keyframes pulse {
+      0%, 100% { opacity: 0.15; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(1.05); }
+    }
+    
+    .pulse { animation: pulse 4s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="bg-glow bg-glow-1 pulse"></div>
+  <div class="bg-glow bg-glow-2 pulse"></div>
+  <div class="grid-pattern"></div>
+
+  <!-- 主场景 -->
+  <div data-composition-id="main" data-width="1920" data-height="1080">
+    
+    <!-- 场景1：开场 -->
+    <div class="scene-content center" id="scene1">
+      <div class="tag">FINANCE</div>
+      <h1 class="title-main" style="margin-top: 32px;">
+        什么是<br><span class="title-accent">供应链金融</span>
+      </h1>
+      <div class="divider"></div>
+      <p class="subtitle">
+        用核心企业的信用，撬动中小企业的融资
+      </p>
+      <div class="bottom-bar">
+        <div class="logo-text">供应链金融入门</div>
+        <div class="page-indicator">01 / 06</div>
+      </div>
+      <div class="progress-bar" id="progress1"></div>
+    </div>
+    
+    <!-- 场景2：问题 -->
+    <div class="scene-content" id="scene2">
+      <div class="tag">问题</div>
+      <h1 class="title-main" style="margin-top: 32px; font-size: 72px;">
+        中小企业融资<br><span class="title-accent">困境</span>
+      </h1>
+      <div class="three-col">
+        <div class="card">
+          <div class="icon-circle">💰</div>
+          <h3 class="card-title">资金紧张</h3>
+          <p class="card-text">订单接了，货交了<br>但钱要等90天</p>
+        </div>
+        <div class="card">
+          <div class="icon-circle">🏦</div>
+          <h3 class="card-title">银行不借</h3>
+          <p class="card-text">没有抵押物<br>信用评级不够</p>
+        </div>
+        <div class="card">
+          <div class="icon-circle">⚖️</div>
+          <h3 class="card-title">两头受压</h3>
+          <p class="card-text">上游要付款<br>下游拖账期</p>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <div class="logo-text">供应链金融入门</div>
+        <div class="page-indicator">02 / 06</div>
+      </div>
+      <div class="progress-bar" id="progress2"></div>
+    </div>
+    
+    <!-- 场景3：三种模式 -->
+    <div class="scene-content" id="scene3">
+      <div class="tag">三种模式</div>
+      <h1 class="title-main" style="margin-top: 24px; font-size: 64px;">
+        供应链金融的<span class="title-accent">核心模式</span>
+      </h1>
+      <div class="three-col">
+        <div class="card" style="border-top: 4px solid var(--accent-gold);">
+          <div style="font-size: 56px; margin-bottom: 24px;">📄</div>
+          <h3 class="card-title">应收账款融资</h3>
+          <p class="card-text" style="font-size: 22px;">
+            把未到期的<span class="highlight">应收账款</span>转让给金融机构，快速拿到现金
+          </p>
+          <div style="margin-top: 24px; padding: 16px; background: rgba(252,163,17,0.1); border-radius: 8px;">
+            <p style="color: var(--accent-light); font-size: 18px;">账期长？不怕，有未来钱</p>
+          </div>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--accent-gold);">
+          <div style="font-size: 56px; margin-bottom: 24px;">📦</div>
+          <h3 class="card-title">库存融资</h3>
+          <p class="card-text" style="font-size: 22px;">
+            把<span class="highlight">库存商品</span>抵押给金融机构，换取周转资金
+          </p>
+          <div style="margin-top: 24px; padding: 16px; background: rgba(252,163,17,0.1); border-radius: 8px;">
+            <p style="color: var(--accent-light); font-size: 18px;">货在，钱也在</p>
+          </div>
+        </div>
+        <div class="card" style="border-top: 4px solid var(--accent-gold);">
+          <div style="font-size: 56px; margin-bottom: 24px;">💵</div>
+          <h3 class="card-title">预付款融资</h3>
+          <p class="card-text" style="font-size: 22px;">
+            金融机构先<span class="highlight">垫资</span>，货到付款后各方回款
+          </p>
+          <div style="margin-top: 24px; padding: 16px; background: rgba(252,163,17,0.1); border-radius: 8px;">
+            <p style="color: var(--accent-light); font-size: 18px;">备货生产不用等</p>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <div class="logo-text">供应链金融入门</div>
+        <div class="page-indicator">03 / 06</div>
+      </div>
+      <div class="progress-bar" id="progress3"></div>
+    </div>
+    
+    <!-- 场景4：参与方 -->
+    <div class="scene-content" id="scene4">
+      <div class="tag">参与方</div>
+      <h1 class="title-main" style="margin-top: 24px; font-size: 64px;">
+        四方<span class="title-accent">共赢</span>
+      </h1>
+      <div class="four-col">
+        <div class="card" style="text-align: center; border: 2px solid var(--accent-gold);">
+          <div class="icon-circle" style="width: 100px; height: 100px; font-size: 40px; margin: 0 auto 20px;">🏢</div>
+          <h3 class="card-title" style="color: var(--text-primary);">核心企业</h3>
+          <p class="card-text">链主信用<br>为整条链背书</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div class="icon-circle" style="margin: 0 auto 20px;">🏭</div>
+          <h3 class="card-title" style="color: var(--text-primary);">中小企业</h3>
+          <p class="card-text">供应商<br>资金需求方</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div class="icon-circle" style="margin: 0 auto 20px;">🏛️</div>
+          <h3 class="card-title" style="color: var(--text-primary);">金融机构</h3>
+          <p class="card-text">银行、保理公司<br>提供融资服务</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div class="icon-circle" style="margin: 0 auto 20px;">💻</div>
+          <h3 class="card-title" style="color: var(--text-primary);">科技平台</h3>
+          <p class="card-text">连接各方<br>数据驱动风控</p>
+        </div>
+      </div>
+      <div style="margin-top: 60px; text-align: center; padding: 40px; background: var(--bg-card); border-radius: 16px; border-left: 4px solid var(--accent-gold);">
+        <p style="font-size: 28px; color: var(--text-secondary);">
+          核心逻辑：<span class="highlight">用核心企业的信用，撬动中小企业的融资</span>
+        </p>
+      </div>
+      <div class="bottom-bar">
+        <div class="logo-text">供应链金融入门</div>
+        <div class="page-indicator">04 / 06</div>
+      </div>
+      <div class="progress-bar" id="progress4"></div>
+    </div>
+    
+    <!-- 场景5：科技赋能 -->
+    <div class="scene-content" id="scene5">
+      <div class="tag">科技赋能</div>
+      <h1 class="title-main" style="margin-top: 24px; font-size: 64px;">
+        技术让供应链金融<span class="title-accent">更智慧</span>
+      </h1>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <div class="tech-icon">🤖</div>
+          <div class="tech-name">人工智能</div>
+          <div class="tech-desc">智能评估信用风险</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-icon">📊</div>
+          <div class="tech-name">大数据</div>
+          <div class="tech-desc">精准企业画像</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-icon">⛓️</div>
+          <div class="tech-name">区块链</div>
+          <div class="tech-desc">交易记录不可篡改</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-icon">📍</div>
+          <div class="tech-name">物联网</div>
+          <div class="tech-desc">实时追踪货物状态</div>
+        </div>
+      </div>
+      <div style="margin-top: 60px; text-align: center;">
+        <p style="font-size: 36px; color: var(--text-primary);">
+          更<span class="highlight">快</span> · 更<span class="highlight">准</span> · 更<span class="highlight">安全</span>
+        </p>
+      </div>
+      <div class="bottom-bar">
+        <div class="logo-text">供应链金融入门</div>
+        <div class="page-indicator">05 / 06</div>
+      </div>
+      <div class="progress-bar" id="progress5"></div>
+    </div>
+    
+    <!-- 场景6：结尾 -->
+    <div class="scene-content center-text" id="scene6">
+      <div class="tag">总结</div>
+      <h1 class="title-main" style="margin-top: 40px; font-size: 80px;">
+        多方<span class="title-accent">共赢</span>
+      </h1>
+      <div class="three-col" style="margin-top: 60px; max-width: 1200px;">
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 16px;">🏭</div>
+          <p style="font-size: 24px; color: var(--text-primary);">中小企业</p>
+          <p style="font-size: 20px; color: var(--text-secondary); margin-top: 8px;">不再等钱</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 16px;">🏢</div>
+          <p style="font-size: 24px; color: var(--text-primary);">核心企业</p>
+          <p style="font-size: 20px; color: var(--text-secondary); margin-top: 8px;">稳住供应商</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 16px;">🏛️</div>
+          <p style="font-size: 24px; color: var(--text-primary);">金融机构</p>
+          <p style="font-size: 20px; color: var(--text-secondary); margin-top: 8px;">拓展业务</p>
+        </div>
+      </div>
+      <p style="font-size: 32px; color: var(--text-secondary); margin-top: 60px;">
+        关注我，了解更多供应链与金融科技知识
+      </p>
+      <div class="bottom-bar" style="justify-content: center;">
+        <div class="logo-text">供应链金融入门</div>
+        <div class="page-indicator" style="margin-left: 40px;">06 / 06</div>
+      </div>
+      <div class="progress-bar" id="progress6"></div>
+    </div>
+    
+  </div>
+
+  <script>
+    // 初始化场景可见性
+    document.querySelectorAll('[id^="scene"]').forEach((el, i) => {
+      el.style.opacity = i === 0 ? '1' : '0';
+      el.style.transition = 'opacity 0.5s';
+    });
+    
+    // 场景配置
+    const scenes = ['scene1', 'scene2', 'scene3', 'scene4', 'scene5', 'scene6'];
+    const durations = [10, 20, 60, 40, 30, 20]; // 秒
+    const totalDuration = durations.reduce((a, b) => a + b, 0);
+    
+    // HyperFrames API
+    window.__hf = {
+      duration: totalDuration,
+      seek: function(time) {
+        let acc = 0;
+        for (let i = 0; i < durations.length; i++) {
+          if (time < acc + durations[i]) {
+            showScene(i);
+            return;
+          }
+          acc += durations[i];
+        }
+        showScene(scenes.length - 1);
+      }
+    };
+    
+    function showScene(index) {
+      scenes.forEach((id, i) => {
+        document.getElementById(id).style.opacity = i === index ? '1' : '0';
+      });
+    }
+    
+    // GSAP 时间线
+    const tl = gsap.timeline({ paused: true });
+    let time = 0;
+    
+    // 进度条动画
+    durations.forEach((dur, i) => {
+      tl.to(`#progress${i + 1}`, { width: '100%', duration: dur, ease: 'none' }, time);
+      
+      // 场景切换
+      if (i < scenes.length - 1) {
+        tl.to(`#${scenes[i]}`, { opacity: 0, duration: 0.4 }, time + dur - 0.4);
+        tl.to(`#${scenes[i + 1]}`, { opacity: 1, duration: 0.4 }, time + dur);
+      }
+      
+      time += dur;
+    });
+    
+    // 注册时间线
+    window.__timelines = { main: tl };
+  </script>
+</body>
+</html>
